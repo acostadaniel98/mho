@@ -1,4 +1,3 @@
-
 (() => {
 "use strict";
 
@@ -108,9 +107,25 @@ function buildReels() {
 }
 function layout() {
   const n = Math.max(1, active().length), gap = n > 5 ? 5 : 8;
-  const availW = Math.min(window.innerWidth, 1240) - 16 - 36 - 28 - 2 * gap - 10;
-  let cell = Math.floor((availW - gap * (n - 1)) / n);
-  const availH = Math.max(window.innerHeight - 470, 200);
+  const vw = window.innerWidth, vh = window.innerHeight;
+
+  const wide = window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+  const cs = getComputedStyle(document.body);
+  const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  let cell;
+  if (wide) {
+    const gapL = 6;
+    const availW = vw - padX - 20 - 12 - 250 - 16 - 2 * gapL - 6;
+    const availH = vh - padY - 20 - 16 - 2 * gapL - 24 - 8;
+    cell = Math.min(Math.floor((availW - gapL * (n - 1)) / n), Math.floor(availH / R), 130);
+    cell = Math.max(36, cell);
+    root.style.setProperty("--cell", cell + "px"); root.style.setProperty("--gap", gapL + "px");
+    return;
+  }
+  const availW = Math.min(vw, 1240) - padX - 36 - 28 - 2 * gap - 10;
+  cell = Math.floor((availW - gap * (n - 1)) / n);
+  const availH = Math.max(vh - padY - 460, 200);
   cell = Math.min(cell, Math.floor(availH / R), 150);
   cell = Math.max(48, cell);
   root.style.setProperty("--cell", cell + "px"); root.style.setProperty("--gap", gap + "px");
@@ -348,6 +363,8 @@ function bind() {
     if (e.code === "Space" && !modalOpen) { e.preventDefault(); if (!e.repeat) { ac(); spin(); } }
   });
   addEventListener("resize", layout);
+  addEventListener("orientationchange", () => { setTimeout(layout, 120); setTimeout(layout, 450); });
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", layout);
 }
 
 (async function init() {

@@ -171,3 +171,60 @@ h1{
 
 #logo{display:block;margin:0 auto;max-width:min(360px,70vw);max-height:120px;
   width:auto;height:auto;filter:drop-shadow(0 2px 0 #000) drop-shadow(0 0 14px rgba(255,122,26,.4))}
+
+
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{min-height:100dvh;overscroll-behavior:none}
+body{
+  padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+          max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
+}
+button{touch-action:manipulation}
+.slot{flex:0 0 var(--cell)}
+.reels{flex-wrap:nowrap}
+.modal-card{max-height:90dvh}
+
+
+@media (orientation:landscape) and (max-height:520px){
+  html,body{height:100dvh;overflow:hidden}
+  body{align-items:center}
+
+  .cabinet{
+    display:grid;
+    grid-template-columns:auto minmax(240px,1fr);
+    grid-template-rows:auto auto auto 1fr;
+    column-gap:12px;row-gap:6px;
+    padding:10px;border-radius:16px;
+    width:min(100%,980px);max-height:100%;
+    box-shadow:0 0 0 3px #080403,0 0 0 4px #3a2410,0 10px 40px rgba(0,0,0,.8);
+  }
+  /* rodillos a la izquierda, a toda la altura */
+  .frame{grid-column:1;grid-row:1 / span 4;padding:8px;margin:0;align-self:center}
+  /* resto a la derecha */
+  .marquee{grid-column:2;grid-row:1;margin:0;gap:8px}
+  .message{grid-column:2;grid-row:2;margin:0;min-height:1.6em;font-size:.78rem}
+  .result{grid-column:2;grid-row:3;margin:0;gap:6px;min-height:0;align-content:start}
+  .panel{grid-column:2;grid-row:4;grid-template-columns:1fr;padding:8px;gap:8px;align-self:end}
+
+  #logo{max-height:44px;max-width:100%}
+  .titles p,.marquee .rune{display:none}
+
+  .res-card{min-width:0;flex:1 1 110px;padding:5px 10px 5px 5px;gap:8px}
+  .res-card img{width:34px;height:34px}
+  .res-name{font-size:.85rem}
+  .res-label{font-size:.5rem}
+
+  .chip{padding:5px 10px 5px 6px;font-size:.62rem}
+  .toggle{padding:7px 9px;font-size:.6rem}
+  .actions{gap:5px}
+  .spin{min-width:0;min-height:46px;padding:8px 14px;font-size:1.05rem}
+  .slot-head{height:18px}
+  .slot-label{font-size:.5rem}
+  .modal-card{padding:14px}
+}
+
+@media (orientation:landscape) and (max-height:360px){
+  .res-card img{display:none}
+  .toggle{padding:6px 8px}
+  .message{font-size:.72rem}
+}
