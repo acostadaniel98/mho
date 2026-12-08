@@ -80,7 +80,10 @@ window.CONFIG = {
         { name: "Radobaan Radiante", img: "assets/monstruos/radobaan-radiante.png" },
         { name: "Rathian Rosa Radiante", img: "assets/monstruos/rathian-rosa-radiante.png"},
         { name: "Tobi-Kadachi Radiante", img: "assets/monstruos/tobi-kadachi-radiante.png" },
-        { name: "Tzitzi-Ya-Ku Radiante", img: "assets/monstruos/tzitziyaku-radiante.png" }
+        { name: "Tzitzi-Ya-Ku Radiante", img: "assets/monstruos/tzitziyaku-radiante.png" },
+        { name: "Diablos Negro", img: "assets/monstruos/diablos-negro.png" },
+        { name: "Diablos Negro Radiante", img: "assets/monstruos/diablos-negro-radiante.png" },
+        { name: "Nergigante", img: "assets/monstruos/nergigante.png" }
       ],
     },
   ],
