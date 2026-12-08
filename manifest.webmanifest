@@ -1,0 +1,11 @@
+{
+  "name": "Outlanders - Ruleta de cacería",
+  "short_name": "Outlanders",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#090402",
+  "theme_color": "#090402",
+  "icons": [{ "src": "assets/logoMHO.png", "sizes": "any", "type": "image/png" }]
+}

@@ -1,3 +1,4 @@
+
 (() => {
 "use strict";
 
@@ -108,7 +109,6 @@ function buildReels() {
 function layout() {
   const n = Math.max(1, active().length), gap = n > 5 ? 5 : 8;
   const vw = window.innerWidth, vh = window.innerHeight;
-
   const wide = window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
   const cs = getComputedStyle(document.body);
   const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
@@ -354,11 +354,28 @@ function bind() {
   $("filters").addEventListener("click", () => { buildFilters(); openModal("modalFilters"); });
   $("history").addEventListener("click", () => { buildHistory(); openModal("modalHistory"); });
   $("copy").addEventListener("click", copyBuild);
+  const cab = $("cabinet"), menuBtn = $("menuBtn");
+  const setMenu = (on) => { cab.classList.toggle("menu-open", on); menuBtn.setAttribute("aria-expanded", on); };
+  menuBtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(!cab.classList.contains("menu-open")); });
+  document.addEventListener("click", (e) => {
+    if (!cab.classList.contains("menu-open")) return;
+    if (e.target.closest(".left") && !e.target.closest("#filters,#history,#copy,#fs")) return;
+    setMenu(false);
+  });
+  const fsEl = document.documentElement, fsBtn = $("fs");
+  const canFs = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen) && !/iPhone|iPod/.test(navigator.userAgent);
+  if (canFs) {
+    fsBtn.hidden = false;
+    fsBtn.addEventListener("click", () => {
+      const inFs = document.fullscreenElement || document.webkitFullscreenElement;
+      try { inFs ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); } catch (_) {}
+    });
+  }
   $("clearHistory").addEventListener("click", () => { history = []; store.set("history", history); buildHistory(); });
   document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeModals));
   document.querySelectorAll(".modal").forEach(m => m.addEventListener("click", (e) => { if (e.target === m) closeModals(); }));
   addEventListener("keydown", (e) => {
-    if (e.code === "Escape") closeModals();
+    if (e.code === "Escape") { closeModals(); $("cabinet").classList.remove("menu-open"); }
     const modalOpen = [...document.querySelectorAll(".modal")].some(m => !m.hidden);
     if (e.code === "Space" && !modalOpen) { e.preventDefault(); if (!e.repeat) { ac(); spin(); } }
   });

@@ -180,11 +180,12 @@ body{
           max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));
 }
 button{touch-action:manipulation}
+.menu-btn{display:none}
 .slot{flex:0 0 var(--cell)}
 .reels{flex-wrap:nowrap}
 .modal-card{max-height:90dvh}
 
-
+/* ----- iPhone en HORIZONTAL (y cualquier pantalla ancha y baja) ----- */
 @media (orientation:landscape) and (max-height:520px){
   html,body{height:100dvh;overflow:hidden}
   body{align-items:center}
@@ -192,7 +193,7 @@ button{touch-action:manipulation}
   .cabinet{
     display:grid;
     grid-template-columns:auto minmax(240px,1fr);
-    grid-template-rows:auto auto auto 1fr;
+    grid-template-rows:auto auto 1fr auto;
     column-gap:12px;row-gap:6px;
     padding:10px;border-radius:16px;
     width:min(100%,980px);max-height:100%;
@@ -203,8 +204,18 @@ button{touch-action:manipulation}
   /* resto a la derecha */
   .marquee{grid-column:2;grid-row:1;margin:0;gap:8px}
   .message{grid-column:2;grid-row:2;margin:0;min-height:1.6em;font-size:.78rem}
-  .result{grid-column:2;grid-row:3;margin:0;gap:6px;min-height:0;align-content:start}
-  .panel{grid-column:2;grid-row:4;grid-template-columns:1fr;padding:8px;gap:8px;align-self:end}
+  .result{grid-column:2;grid-row:3;margin:0;gap:6px;min-height:0;align-content:center}
+  .panel{grid-column:2;grid-row:4;grid-template-columns:auto 1fr;padding:6px;gap:8px;align-self:end;align-items:stretch}
+  .menu-btn{display:block}
+  .left{display:none}
+  .cabinet.menu-open .left{
+    display:flex;position:fixed;z-index:15;
+    right:max(10px,env(safe-area-inset-right));
+    bottom:calc(max(8px,env(safe-area-inset-bottom)) + 64px);
+    width:min(360px,58vw);padding:10px;border-radius:12px;
+    background:linear-gradient(180deg,#2d190c,#170b05);
+    border:1px solid var(--gold-d);box-shadow:0 8px 30px rgba(0,0,0,.8);
+  }
 
   #logo{max-height:44px;max-width:100%}
   .titles p,.marquee .rune{display:none}
@@ -218,10 +229,12 @@ button{touch-action:manipulation}
   .toggle{padding:7px 9px;font-size:.6rem}
   .actions{gap:5px}
   .spin{min-width:0;min-height:46px;padding:8px 14px;font-size:1.05rem}
+  .menu-btn{font-size:.62rem;padding:6px 10px}
   .slot-head{height:18px}
   .slot-label{font-size:.5rem}
   .modal-card{padding:14px}
 }
+
 
 @media (orientation:landscape) and (max-height:360px){
   .res-card img{display:none}

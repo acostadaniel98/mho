@@ -7,6 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#090402">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/logoMHO.png">
 <title>Outlanders</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -43,9 +45,11 @@
           <button class="toggle" id="filters" title="Elegir qué opciones pueden salir">⚙ FILTROS</button>
           <button class="toggle" id="history" title="Últimos builds">☰ HISTORIAL</button>
           <button class="toggle" id="copy" title="Copiar build al portapapeles">⧉ COPIAR</button>
+          <button class="toggle" id="fs" title="Pantalla completa" hidden>⛶ PANTALLA COMPLETA</button>
         </div>
       </div>
 
+      <button class="toggle menu-btn" id="menuBtn" aria-expanded="false" title="Opciones">⚙ OPCIONES</button>
       <button class="spin" id="spin">
         <span id="spinLabel">GIRAR</span>
       </button>
