@@ -185,7 +185,7 @@ button{touch-action:manipulation}
 .reels{flex-wrap:nowrap}
 .modal-card{max-height:90dvh}
 
-/* ----- iPhone en HORIZONTAL (y cualquier pantalla ancha y baja) ----- */
+
 @media (orientation:landscape) and (max-height:520px){
   html,body{height:100dvh;overflow:hidden}
   body{align-items:center}
@@ -199,7 +199,7 @@ button{touch-action:manipulation}
     width:min(100%,980px);max-height:100%;
     box-shadow:0 0 0 3px #080403,0 0 0 4px #3a2410,0 10px 40px rgba(0,0,0,.8);
   }
-  /* rodillos a la izquierda, a toda la altura */
+
   .frame{grid-column:1;grid-row:1 / span 4;padding:8px;margin:0;align-self:center}
   /* resto a la derecha */
   .marquee{grid-column:2;grid-row:1;margin:0;gap:8px}
@@ -240,4 +240,97 @@ button{touch-action:manipulation}
   .res-card img{display:none}
   .toggle{padding:6px 8px}
   .message{font-size:.72rem}
+}
+
+
+
+:root{--neon:#ff2a6d;--cyan:#05d9e8;--blood2:#ff3b2f}
+body{font-family:"Cinzel","Trajan Pro","Palatino Linotype",Georgia,serif}
+
+
+.fx-layer{position:fixed;inset:0;pointer-events:none}
+.fx-aurora{z-index:0;opacity:.9;
+  background:
+    radial-gradient(60vmax 40vmax at 12% 108%,rgba(255,42,109,.26),transparent 62%),
+    radial-gradient(55vmax 38vmax at 92% 100%,rgba(179,38,30,.30),transparent 60%),
+    radial-gradient(40vmax 30vmax at 50% -10%,rgba(5,217,232,.10),transparent 65%);
+  animation:aurora 9s ease-in-out infinite alternate}
+@keyframes aurora{from{transform:scale(1) translateY(0);opacity:.75}to{transform:scale(1.12) translateY(-2%);opacity:1}}
+.fx-vignette{z-index:6;
+  background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(40,0,10,.55) 100%)}
+.fx-flash{z-index:8;opacity:0;
+  background:radial-gradient(circle at 50% 50%,rgba(255,235,200,.9),rgba(255,42,60,.55) 40%,transparent 75%)}
+.fx-flash.go{animation:flashgo .42s ease-out}
+@keyframes flashgo{0%{opacity:0}12%{opacity:.8}100%{opacity:0}}
+
+.fx-slashes{z-index:9;overflow:hidden}
+.fx-slashes .claw{position:absolute;left:50%;top:50%;width:150vmax;height:0;margin-left:-75vmax}
+.fx-slashes .claw.a{transform:rotate(-26deg)}
+.fx-slashes .claw.b{transform:rotate(24deg)}
+.fx-slashes i{position:absolute;left:0;width:100%;height:7px;border-radius:7px;opacity:0;transform-origin:0 50%;
+  background:linear-gradient(90deg,transparent,#fff 18%,#ff9fb5 40%,var(--neon) 62%,transparent);
+  box-shadow:0 0 14px var(--neon),0 0 44px var(--blood)}
+.fx-slashes .go i{animation:slashin .6s cubic-bezier(.15,.9,.2,1) both}
+.fx-slashes .go i:nth-child(2){animation-delay:.06s}
+.fx-slashes .go i:nth-child(3){animation-delay:.12s}
+.fx-slashes .claw.b.go i{animation-delay:.24s;height:4px}
+.fx-slashes .claw.b.go i:nth-child(2){animation-delay:.3s}
+.fx-slashes .claw.b.go i:nth-child(3){animation-delay:.36s}
+@keyframes slashin{0%{transform:scaleX(0);opacity:1}30%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+
+.fx-ring{position:fixed;z-index:8;pointer-events:none;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;
+  border:3px solid var(--gold-l);box-shadow:0 0 30px var(--neon),inset 0 0 20px var(--ember);opacity:0;
+  animation:ring .8s ease-out forwards}
+@keyframes ring{0%{transform:scale(.2);opacity:.95}100%{transform:scale(14);opacity:0}}
+
+.cabinet.shake{animation:shake .6s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{
+  10%,90%{transform:translate3d(-2px,1px,0)}20%,80%{transform:translate3d(4px,-2px,0) rotate(.25deg)}
+  30%,50%,70%{transform:translate3d(-7px,3px,0) rotate(-.35deg)}40%,60%{transform:translate3d(7px,-3px,0) rotate(.35deg)}}
+
+
+.cabinet.heat{animation:heat .9s ease-in-out infinite alternate}
+@keyframes heat{
+  from{box-shadow:0 0 0 5px #080403,0 0 0 7px #5d1a20,0 20px 80px rgba(0,0,0,.8),0 0 60px rgba(255,42,109,.25),inset 0 0 40px rgba(0,0,0,.6)}
+  to{box-shadow:0 0 0 5px #080403,0 0 0 7px var(--neon),0 20px 80px rgba(0,0,0,.8),0 0 110px rgba(255,42,109,.55),inset 0 0 40px rgba(0,0,0,.6)}}
+.cabinet.heat .reel.spinning{box-shadow:inset 0 0 14px #000,0 0 0 1px rgba(255,42,109,.6)}
+
+
+.res-name{font-family:"Bebas Neue","Cinzel",serif;font-weight:400;font-size:1.35rem;letter-spacing:.07em;
+  text-shadow:0 0 12px rgba(255,150,40,.5)}
+.spin{font-family:"Bebas Neue","Cinzel",serif;font-weight:400;font-size:1.8rem;letter-spacing:.2em;
+  animation:pulsespin 1.8s ease-in-out infinite}
+.spin.stopmode{animation:none}
+@keyframes pulsespin{
+  0%,100%{box-shadow:0 5px 0 #4b0c05,0 8px 22px rgba(255,80,20,.45),inset 0 0 14px rgba(255,200,120,.35)}
+  50%{box-shadow:0 5px 0 #4b0c05,0 8px 36px rgba(255,42,109,.85),0 0 55px rgba(255,42,109,.5),inset 0 0 18px rgba(255,200,120,.5)}}
+.message{font-family:"Cinzel",serif}
+.message.ok{color:#fff;text-shadow:0 0 18px rgba(255,150,30,.9)}
+#logo{animation:neonflick 6s infinite}
+@keyframes neonflick{0%,93%,100%{opacity:1}94%{opacity:.55}95%{opacity:1}96.5%{opacity:.7}97.5%{opacity:1}}
+
+.cell.hit img{filter:drop-shadow(0 0 10px #ffc04a) drop-shadow(0 0 22px var(--neon)) drop-shadow(0 0 34px #ff7a1a)}
+.reels.revealed .cell:not(.hit){opacity:.22;filter:grayscale(.7) brightness(.7)}
+
+
+.res-card{animation:cardslide .5s cubic-bezier(.2,1.2,.4,1) backwards;
+  border-color:#8a3a2a;box-shadow:0 0 22px rgba(255,42,109,.28),0 0 14px rgba(255,150,40,.2),inset 0 0 12px rgba(0,0,0,.5)}
+@keyframes cardslide{0%{opacity:0;transform:translateY(16px) scale(.94)}100%{opacity:1;transform:none}}
+
+
+.frame{box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),inset 0 3px 8px rgba(255,255,255,.35),0 6px 20px rgba(0,0,0,.6),0 0 26px rgba(255,42,109,.18)}
+@keyframes glow{
+  0%,100%{box-shadow:0 0 0 5px #080403,0 0 0 7px #3a2410,0 0 70px rgba(255,122,26,.16)}
+  50%{box-shadow:0 0 0 5px #080403,0 0 0 7px var(--neon),0 0 140px rgba(255,42,109,.7),0 0 60px rgba(255,170,40,.6)}}
+
+
+body.no-fx .fx-layer,body.no-fx .fx-ring{display:none !important}
+body.no-fx .spin,body.no-fx #logo,body.no-fx .cabinet.heat,body.no-fx .cabinet.shake{animation:none !important}
+body.no-fx .res-card{animation:cardin .45s cubic-bezier(.2,1.4,.4,1) backwards}
+@media (prefers-reduced-motion:reduce){
+  .fx-aurora,#logo,.spin{animation:none}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .res-name{font-size:1.05rem}
+  .spin{font-size:1.35rem}
 }

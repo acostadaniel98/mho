@@ -1,4 +1,3 @@
-
 (() => {
 "use strict";
 
@@ -131,30 +130,89 @@ function layout() {
   root.style.setProperty("--cell", cell + "px"); root.style.setProperty("--gap", gap + "px");
 }
 
-let AC = null;
+let AC = null, BUS = null;
 function ac() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (e) {} return AC; }
-function tone(f, d, type = "sine", v = .12, delay = 0, f2) {
+
+function bus() {
+  const a = ac(); if (!a) return null;
+  if (!BUS) {
+    const comp = a.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .2;
+    comp.connect(a.destination);
+    const dry = a.createGain(); dry.gain.value = .9; dry.connect(comp);
+    const len = Math.floor(a.sampleRate * 1.9), ib = a.createBuffer(2, len, a.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ib.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.7); }
+    const conv = a.createConvolver(); conv.buffer = ib;
+    const send = a.createGain(); send.gain.value = .3; send.connect(conv); conv.connect(comp);
+    BUS = { dry, send };
+  }
+  return BUS;
+}
+const route = (node, wet = true) => { const b = bus(); node.connect(b.dry); if (wet) node.connect(b.send); };
+
+function tone(f, d, type = "sine", v = .12, delay = 0, f2, wet = true) {
   const a = ac(); if (!a) return;
   const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t);
   if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .03);
+  o.connect(g); route(g, wet); o.start(t); o.stop(t + d + .03);
 }
-function noise(d, v, f0, f1) {
+function noise(d, v, f0, f1, delay = 0, q = 1, wet = true) {
   const a = ac(); if (!a) return;
   const len = Math.floor(a.sampleRate * d), b = a.createBuffer(1, len, a.sampleRate), data = b.getChannelData(0);
   for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-  const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
-  s.buffer = b; fl.type = "bandpass"; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + d);
-  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-  s.connect(fl); fl.connect(g); g.connect(a.destination); s.start(t);
+  const s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + delay;
+  s.buffer = b; fl.type = "bandpass"; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(.03, d / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  s.connect(fl); fl.connect(g); route(g, wet); s.start(t);
+}
+// rugido: dos sierras desafinadas + distorsión + formante de garganta
+function growl(f0, f1, d, v, delay = 0) {
+  const a = ac(); if (!a) return;
+  const t = a.currentTime + delay, g = a.createGain(), ws = a.createWaveShaper(), lp = a.createBiquadFilter();
+  const curve = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = Math.tanh(x * 7); }
+  ws.curve = curve; lp.type = "lowpass"; lp.frequency.setValueAtTime(1800, t); lp.frequency.exponentialRampToValueAtTime(350, t + d);
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  [0, 7].forEach(det => {
+    const o = a.createOscillator(); o.type = "sawtooth"; o.detune.value = det;
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+    const lfo = a.createOscillator(), lg = a.createGain(); lfo.frequency.value = 38; lg.gain.value = f0 * .05;
+    lfo.connect(lg); lg.connect(o.frequency); lfo.start(t); lfo.stop(t + d + .05);
+    o.connect(ws); o.start(t); o.stop(t + d + .05);
+  });
+  ws.connect(lp); lp.connect(g); route(g);
+}
+// chisporroteo de fuego
+function crackle(d, v, delay = 0) {
+  for (let i = 0; i < Math.floor(d * 22); i++) {
+    const at = delay + Math.random() * d;
+    noise(.02 + Math.random() * .03, v * (.4 + Math.random() * .6), 2500 + Math.random() * 4000, 900, at, 2, false);
+  }
 }
 const SYNTH = {
-  spin() { noise(.6, .09, 300, 2800); },
-  stop() { tone(150, .13, "triangle", .22, 0, 55); },
-  click() { tone(660, .05, "square", .05); },
-  reveal() { [392, 523, 659, 784].forEach((f, k) => tone(f, .32, "triangle", .13, k * .09)); },
+  spin() {
+    noise(.9, .1, 220, 3600, 0, .8);
+    tone(80, .9, "sawtooth", .04, 0, 260);
+    for (let i = 0; i < 14; i++) noise(.025, .035, 3200, 1800, .1 + i * .06, 3, false); 
+  },
+  stop() {
+    tone(170, .2, "sine", .3, 0, 42);                   
+    tone(1900, .06, "square", .035, 0, 800, false);      
+    noise(.08, .08, 2600, 600, 0, 1, false);
+  },
+  click() { tone(720, .05, "square", .045, 0, 480, false); },
+  reveal() {
+    tone(62, 1.3, "sine", .42, 0, 22);                    
+    tone(110, .5, "triangle", .2, 0, 40);
+    growl(150, 46, 1.0, .1, .02);                        
+    [0, .07, .14].forEach(d => noise(.3, .11, 9500, 700, d, 1.2));   
+    tone(3300, .5, "sine", .05, .04, 2300);               
+    crackle(1.3, .05, .15);                              
+    [146.8, 220, 293.7, 349.2, 440].forEach((f, k) => tone(f, 1.3, k % 2 ? "triangle" : "sawtooth", .045, .18 + k * .06, f * .995));
+    noise(1.6, .05, 600, 120, .1, .6);                   
+  },
 };
 function sfx(kind) {
   if (muted) return;
@@ -164,28 +222,78 @@ function sfx(kind) {
 }
 
 const embers = (() => {
-  const cv = document.createElement("canvas"), g = cv.getContext("2d"), P = [];
+  const cv = document.createElement("canvas"), g = cv.getContext("2d"), P = [], F = [];
   document.querySelector(".ember-bg").appendChild(cv);
   const size = () => { cv.width = innerWidth; cv.height = innerHeight; };
   size(); addEventListener("resize", size);
+
+ 
+  const sprite = (stops) => {
+    const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
+    const r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    stops.forEach(([o, col]) => r.addColorStop(o, col)); x.fillStyle = r; x.fillRect(0, 0, 64, 64); return c;
+  };
+  const SPR = [
+    sprite([[0, "rgba(255,248,205,1)"], [.22, "rgba(255,205,80,.9)"], [.55, "rgba(255,120,25,.4)"], [1, "rgba(255,70,10,0)"]]),   
+    sprite([[0, "rgba(255,175,55,.95)"], [.4, "rgba(255,95,18,.55)"], [1, "rgba(210,35,10,0)"]]),                                 
+    sprite([[0, "rgba(235,65,22,.6)"], [.5, "rgba(150,22,12,.28)"], [1, "rgba(80,0,0,0)"]]),                                    
+  ];
+  const scaleK = () => Math.max(.7, Math.min(1.6, innerHeight / 560));
+
+  function flame(x, big) {
+    const h = cv.height, k = scaleK(), max = 60 + Math.random() * 70;
+    F.push({
+      x: x ?? Math.random() * cv.width, y: h + 14 - Math.random() * 14,
+      s: (big ? 34 : 16) * k * (.6 + Math.random() * .9),
+      vy: -(h * ((big ? .26 : .13) + Math.random() * .2)) / max,
+      sw: Math.random() * 6.28, sa: .2 + Math.random() * .5,
+      life: 0, max,
+    });
+  }
   const spawn = (x, y, burst) => P.push({
     x, y, vx: (Math.random() - .5) * (burst ? 7 : .6), vy: burst ? -Math.random() * 8 - 2 : -Math.random() * .9 - .25,
-    life: 0, max: (burst ? 60 : 260) + Math.random() * 100, r: Math.random() * (burst ? 3.5 : 2.2) + .8, burst,
+    life: 0, max: (burst ? 60 : 260) + Math.random() * 100, r: Math.random() * (burst ? 3.5 : 2.2) + .8, burst, hot: Math.random() < .45,
   });
+
   (function loop() {
     g.clearRect(0, 0, cv.width, cv.height);
-    if (P.length < 70 && Math.random() < .35) spawn(Math.random() * cv.width, cv.height + 6, false);
+    const cap = Math.min(150, Math.floor(cv.width / 5));
+    for (let n = 0; n < 3 && F.length < cap; n++) flame();
+    if (P.length < 40 && Math.random() < .3) spawn(Math.random() * cv.width, cv.height + 6, false);
+
+  
+    g.globalCompositeOperation = "lighter";
+    for (let i = F.length - 1; i >= 0; i--) {
+      const f = F[i]; f.life++;
+      const age = f.life / f.max;
+      if (age >= 1) { F.splice(i, 1); continue; }
+      f.y += f.vy; f.x += Math.sin(f.life * .09 + f.sw) * f.sa;
+      const sz = f.s * (1 - age * .6);
+      const fl = .78 + .22 * Math.sin(f.life * .55 + f.sw * 3);
+      g.globalAlpha = Math.pow(1 - age, 1.3) * .75 * fl;
+      g.drawImage(SPR[age < .28 ? 0 : age < .62 ? 1 : 2], f.x - sz * .45, f.y - sz, sz * .9, sz * 2);
+    }
+    g.globalAlpha = 1;
+
+    g.globalCompositeOperation = "source-over";
     for (let i = P.length - 1; i >= 0; i--) {
       const p = P[i]; p.life++; p.x += p.vx + Math.sin(p.life / 25) * .3; p.y += p.vy;
       if (p.burst) { p.vy += .22; p.vx *= .985; }
       const a = 1 - p.life / p.max;
       if (a <= 0) { P.splice(i, 1); continue; }
-      g.beginPath(); g.fillStyle = `rgba(255,${p.burst ? 200 : 130},${p.burst ? 60 : 30},${a * (p.burst ? 1 : .6)})`;
-      g.shadowColor = "#ff7a1a"; g.shadowBlur = 8; g.arc(p.x, p.y, p.r, 0, 6.3); g.fill();
+      g.beginPath(); g.fillStyle = `rgba(255,${p.burst ? (p.hot ? 42 : 200) : 130},${p.burst ? (p.hot ? 109 : 60) : 30},${a * (p.burst ? 1 : .6)})`;
+      g.shadowColor = p.hot && p.burst ? "#ff2a6d" : "#ff7a1a"; g.shadowBlur = 8; g.arc(p.x, p.y, p.r, 0, 6.3); g.fill();
     }
+    g.shadowBlur = 0;
     requestAnimationFrame(loop);
   })();
-  return { burst(n = 60) { const b = $("reelsWindow").getBoundingClientRect(); for (let i = 0; i < n; i++) spawn(b.left + b.width * Math.random(), b.top + b.height * .6, true); } };
+  return {
+    burst(n = 60) {
+      const b = $("reelsWindow").getBoundingClientRect();
+      for (let i = 0; i < n; i++) spawn(b.left + b.width * Math.random(), b.top + b.height * .6, true);
+      for (let i = 0; i < Math.floor(n / 2); i++) flame(Math.random() * cv.width, true);   // oleada de fuego
+    },
+  };
 })();
 
 function animateReel(slot, dur, extra) {
@@ -255,6 +363,7 @@ async function spin() {
   if (empty) { say(`No quedan opciones en ${empty.label}. Revisa FILTROS.`); return; }
 
   spinning = true; scale = 1; clearReveal(); say("La cacería decide…"); sfx("spin"); updateUI();
+  document.dispatchEvent(new CustomEvent("mho:spin"));
   const tf = turbo ? C.turboFactor : 1;
 
   const jobs = todo.map((slot, k) => {
@@ -286,7 +395,8 @@ function reveal(act) {
     box.appendChild(d);
   });
   say("¡Tu build está listo!", true);
-  sfx("reveal"); embers.burst(40);
+  sfx("reveal"); embers.burst(document.body.classList.contains("no-fx") ? 40 : 120);
+  document.dispatchEvent(new CustomEvent("mho:reveal", { detail: lastBuild }));
   const cab = $("cabinet"); cab.classList.remove("flash"); void cab.offsetWidth; cab.classList.add("flash");
   history.unshift({ t: Date.now(), build: lastBuild.map(b => ({ slot: b.slot, name: b.name })) });
   history = history.slice(0, 30); store.set("history", history);
